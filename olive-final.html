@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Olive – Your Family's Nutrition Ally & Food Scanner App</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet"/>
+<style>
+/* ─────────────────────────────── RESET & VARS ─────────────────────────────── */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --white:#ffffff;
+  --hero-bg:#f0f5f0;
+  --page-bg:#ffffff;
+  --green-dark:#2b4a1e;
+  --green-mid:#3d6b35;
+  --green-light:#5a9e3a;
+  --green-btn:#2b4a1e;
+  --text:#1a2612;
+  --text-mid:#3a3a3a;
+  --muted:#6b6b6b;
+  --muted-light:#9a9a9a;
+  --red-ish:#e05a4e;
+  --pink-bg:#fce8e8;
+  --gold:#c8951a;
+  --score-red:#e05050;
+  --score-amber:#d4a82a;
+  --score-green:#4a8630;
+  --cream-faq:#f5f0e4;
+  --footer-green:#3d6b35;
+  --border:#e8e8e8;
+}
+html{scroll-behavior:smooth;overflow-x:hidden}
+body{font-family:'DM Sans',sans-serif;background:var(--page-bg);color:var(--text);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+/* ─────────────────────────────── SCROLLBAR ─────────────────────────────── */
+::-webkit-scrollbar{width:5px}
+::-webkit-scrollbar-thumb{background:#b0c8a0;border-radius:3px}
+
+/* ─────────────────────────────── NAV ─────────────────────────────── */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 40px;height:64px;
+  background:rgba(255,255,255,0.96);
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  border-bottom:1px solid rgba(0,0,0,0.05);
+  transition:box-shadow .3s;
+}
+nav.scrolled{box-shadow:0 2px 24px rgba(0,0,0,0.07)}
+
+.nav-logo{display:flex;align-items:center;gap:8px;text-decoration:none}
+.logo-mark{width:40px;height:40px;flex-shrink:0}
+.logo-text{font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.35rem;color:var(--green-dark);letter-spacing:-0.3px}
+
+.nav-links{display:flex;align-items:center;gap:4px;list-style:none}
+.nav-links a{
+  display:flex;align-items:center;gap:3px;
+  padding:6px 12px;border-radius:8px;
+  text-decoration:none;font-size:0.875rem;font-weight:500;color:var(--text-mid);
+  transition:background .15s,color .15s;white-space:nowrap;
+}
+.nav-links a:hover{background:#f4f4f4;color:var(--green-dark)}
+.chev{display:inline-block;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor;margin-top:1px;opacity:.6}
+
+.nav-right{display:flex;align-items:center;gap:12px}
+.btn-signin{background:none;border:none;font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:500;color:var(--text-mid);cursor:pointer;padding:6px 10px;border-radius:8px;transition:background .15s}
+.btn-signin:hover{background:#f4f4f4}
+.btn-get-olive{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--green-dark);color:#fff;border:none;
+  padding:9px 18px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.875rem;font-weight:600;
+  cursor:pointer;text-decoration:none;white-space:nowrap;
+  transition:background .2s,transform .15s;
+}
+.btn-get-olive:hover{background:var(--green-mid);transform:translateY(-1px)}
+.btn-get-olive svg{width:13px;height:13px;stroke:white;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ─────────────────────────────── HERO ─────────────────────────────── */
+.hero{
+  min-height:100vh;padding-top:64px;
+  background:var(--hero-bg);
+  display:flex;flex-direction:column;align-items:center;
+  overflow:hidden;position:relative;
+}
+.hero-content{
+  display:flex;flex-direction:column;align-items:center;
+  text-align:center;padding:52px 24px 0;
+  position:relative;z-index:2;width:100%;
+}
+
+/* trust bar */
+.trust-bar{
+  display:flex;align-items:center;gap:10px;margin-bottom:24px;
+  opacity:0;animation:fu .5s .05s ease forwards;
+}
+.avatar-row{display:flex}
+.av{
+  width:32px;height:32px;border-radius:50%;
+  border:2.5px solid #fff;margin-left:-8px;
+  overflow:hidden;display:flex;align-items:center;justify-content:center;
+  font-size:.6rem;font-weight:700;color:#fff;flex-shrink:0;
+}
+.av:first-child{margin-left:0}
+.av img{width:100%;height:100%;object-fit:cover}
+.av-1{background:#c9a87a}.av-2{background:#8aafa4}.av-3{background:#b29ab8}.av-4{background:#c49070}
+.av-5{background:#d0c9bd;color:#666;font-size:.55rem}
+.trust-text{font-size:.82rem;color:var(--muted)}
+
+/* headline */
+.hero-h1{
+  font-family:'Instrument Serif',serif;font-style:italic;
+  font-size:clamp(3rem,6.5vw,5.4rem);line-height:1.04;
+  letter-spacing:-2px;color:var(--green-dark);
+  max-width:760px;
+  opacity:0;animation:fu .6s .12s ease forwards;
+}
+.hero-sub{
+  margin-top:18px;font-size:1rem;line-height:1.7;
+  color:var(--muted);max-width:460px;font-weight:400;
+  opacity:0;animation:fu .6s .22s ease forwards;
+}
+.hero-cta{
+  margin-top:28px;display:flex;align-items:center;gap:18px;flex-wrap:wrap;justify-content:center;
+  opacity:0;animation:fu .6s .32s ease forwards;
+}
+.btn-dl-ios{
+  display:inline-flex;align-items:center;gap:9px;
+  background:var(--green-dark);color:#fff;
+  border:none;padding:12px 24px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.9rem;font-weight:600;
+  cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;
+  box-shadow:0 4px 16px rgba(43,74,30,.25);
+}
+.btn-dl-ios:hover{background:var(--green-mid);transform:translateY(-2px);box-shadow:0 8px 24px rgba(43,74,30,.3)}
+.btn-dl-ios svg{width:16px;height:16px;fill:#fff}
+.link-community{
+  font-size:.9rem;font-weight:500;color:var(--text);
+  text-decoration:none;display:flex;align-items:center;gap:5px;
+  transition:color .2s;
+}
+.link-community:hover{color:var(--green-dark)}
+
+/* ── PHONE STAGE ── */
+.phone-stage{
+  width:100%;display:flex;justify-content:center;align-items:flex-end;
+  position:relative;margin-top:44px;height:500px;
+  opacity:0;animation:fu .8s .45s ease forwards;
+}
+
+/* blurred side cards */
+.side-imgs{
+  position:absolute;bottom:0;width:680px;left:50%;
+  transform:translateX(-50%);
+  display:flex;justify-content:space-between;align-items:center;
+  pointer-events:none;height:100%;
+}
+.side-img-wrap{
+  display:flex;gap:10px;align-items:center;
+  opacity:.45;filter:blur(1px);
+}
+.side-thumb{
+  width:72px;height:72px;border-radius:14px;background:#e8e4dc;
+  display:flex;align-items:center;justify-content:center;font-size:1.6rem;
+  box-shadow:0 2px 12px rgba(0,0,0,.08);
+}
+.side-thumb.dim{opacity:.5;transform:scale(.88)}
+
+/* phone shell */
+.phone{position:relative;z-index:5;width:295px;flex-shrink:0}
+.phone-outer{
+  background:#fff;border-radius:46px;
+  border:1.5px solid rgba(0,0,0,.06);
+  box-shadow:0 20px 60px rgba(0,0,0,.12),0 4px 20px rgba(0,0,0,.07);
+  padding:12px 12px 0;overflow:hidden;
+}
+.phone-notch{
+  background:#111;height:26px;width:80px;border-radius:40px;
+  margin:0 auto 10px;
+}
+.phone-screen{
+  border-radius:34px 34px 0 0;background:#fafaf7;
+  height:420px;overflow:hidden;position:relative;
+}
+.phone-track{
+  display:flex;height:100%;
+  transition:transform .65s cubic-bezier(.4,0,.2,1);
+}
+.phone-slide{
+  min-width:100%;padding:14px;display:flex;flex-direction:column;gap:0;
+}
+/* slide inner */
+.s-prod-img{
+  width:100%;height:100px;border-radius:14px;overflow:hidden;
+  background:#e8e4d8;display:flex;align-items:center;justify-content:center;
+  margin-bottom:10px;flex-shrink:0;position:relative;
+}
+.s-prod-img img{width:100%;height:100%;object-fit:cover}
+.s-prod-img .emoji-ph{font-size:3rem}
+.s-brand-tag{
+  position:absolute;bottom:6px;right:8px;
+  background:rgba(255,255,255,.85);border-radius:50px;padding:2px 8px;
+  font-size:.58rem;font-weight:700;color:#e05050;
+}
+.s-name{font-size:.74rem;font-weight:700;color:#111;line-height:1.3;margin-bottom:1px}
+.s-brand{font-size:.64rem;color:var(--muted);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.s-camp{color:#d42;font-size:.6rem;font-weight:600}
+.s-score-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.s-score{display:flex;align-items:center;gap:5px}
+.s-dot{width:8px;height:8px;border-radius:50%}
+.s-num{font-weight:700;font-size:.84rem}
+.s-lbl{font-size:.6rem;color:var(--muted)}
+.s-acts{display:flex;gap:8px;color:#bbb;font-size:1rem;cursor:pointer}
+.s-oliver{background:#f3f0e8;border-radius:12px;padding:10px 10px 8px;flex:1;min-height:0;overflow:hidden}
+.s-oliver-hdr{display:flex;align-items:center;gap:6px;font-size:.68rem;font-weight:700;color:#111;margin-bottom:5px}
+.s-oliver-hdr img{width:18px;height:18px;border-radius:50%}
+.s-oliver-body{font-size:.6rem;color:var(--muted);line-height:1.55;overflow:hidden;display:-webkit-box;-webkit-line-clamp:6;-webkit-box-orient:vertical}
+.s-breakdown{border-top:1px solid #ebe7e0;padding-top:8px;margin-top:8px;font-size:.66rem;font-weight:700;color:#111}
+
+/* dots */
+.phone-dots{display:flex;gap:6px;justify-content:center;margin-top:10px}
+.pd{width:7px;height:7px;border-radius:50%;background:rgba(43,74,30,.18);cursor:pointer;transition:background .25s,transform .25s}
+.pd.on{background:var(--green-dark);transform:scale(1.3)}
+
+/* ─────────────────────────────── SHARED HELPERS ─────────────────────────────── */
+@keyframes fu{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .65s ease,transform .65s ease}
+.reveal.v{opacity:1;transform:translateY(0)}
+.reveal-l{opacity:0;transform:translateX(-28px);transition:opacity .65s ease,transform .65s ease}
+.reveal-l.v{opacity:1;transform:translateX(0)}
+.reveal-r{opacity:0;transform:translateX(28px);transition:opacity .65s ease,transform .65s ease}
+.reveal-r.v{opacity:1;transform:translateX(0)}
+
+.sec-wrap{max-width:1080px;margin:0 auto;padding:0 40px}
+.btn-apple{
+  display:inline-flex;align-items:center;gap:8px;
+  background:none;border:1.5px solid #ccc;
+  padding:10px 22px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;
+  color:var(--text);cursor:pointer;transition:border-color .2s,background .2s;
+}
+.btn-apple:hover{border-color:var(--green-dark);background:#f8f8f8}
+.btn-apple svg{width:15px;height:15px;fill:var(--text)}
+.chk-icon{
+  width:20px;height:20px;border-radius:50%;background:var(--green-mid);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.chk-icon svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* ─────────────────────────────── HOW IT WORKS ─────────────────────────────── */
+.hiw{padding:96px 0;background:#fff}
+.hiw-title{text-align:center;margin-bottom:60px}
+.hiw-title h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(1.9rem,3.5vw,2.8rem);
+  color:var(--green-dark);letter-spacing:-.5px;display:inline;
+}
+.hiw-avoc{font-size:2.2rem;vertical-align:middle;margin-left:10px}
+.hiw-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.hiw-card{
+  background:#f8f9f7;border-radius:20px;
+  padding:28px 24px;display:flex;flex-direction:column;gap:16px;
+  border:1px solid #eee;
+}
+.hiw-label{font-size:.8rem;font-weight:600;color:var(--muted);margin-bottom:4px}
+.hiw-card-title{font-weight:700;font-size:1rem;color:var(--green-dark)}
+.hiw-card-desc{font-size:.83rem;color:var(--muted);line-height:1.65}
+
+/* scan card */
+.scan-box{
+  background:#fff;border-radius:16px;padding:20px;
+  display:flex;flex-direction:column;align-items:center;
+  border:1px solid #eee;position:relative;overflow:hidden;
+}
+.scan-frame{
+  width:160px;height:160px;position:relative;
+  display:flex;align-items:center;justify-content:center;
+}
+.sc{position:absolute;width:22px;height:22px;border-color:var(--green-dark);border-style:solid}
+.sc.tl{top:0;left:0;border-width:3px 0 0 3px;border-radius:3px 0 0 0}
+.sc.tr{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 3px 0 0}
+.sc.bl{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 3px}
+.sc.br{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 3px 0}
+.scan-avoc{font-size:5.5rem;position:relative;z-index:2;user-select:none}
+.scan-line{
+  position:absolute;left:6px;right:6px;height:2.5px;z-index:3;
+  background:linear-gradient(90deg,transparent,var(--green-light),#a8e080,var(--green-light),transparent);
+  border-radius:2px;
+  animation:scanLine 2.2s ease-in-out infinite;
+}
+@keyframes scanLine{
+  0%{top:8px;opacity:.7}
+  50%{top:calc(100% - 10px);opacity:1}
+  100%{top:8px;opacity:.7}
+}
+.scan-dot-g{position:absolute;top:10px;left:10px;width:8px;height:8px;border-radius:50%;background:var(--green-light)}
+.scan-star{position:absolute;bottom:12px;right:10px;color:var(--green-light);font-size:.9rem}
+.scan-barcode{font-size:.6rem;color:var(--muted);letter-spacing:1.5px;margin-top:6px;font-family:monospace}
+
+/* data analysis card */
+.da-box{
+  background:#fff;border-radius:16px;padding:16px;border:1px solid #eee;
+}
+.da-strip-wrap{overflow:hidden;border-radius:12px;height:76px;margin-bottom:14px}
+.da-strip{display:flex;gap:8px;width:max-content;animation:stripScroll 16s linear infinite}
+@keyframes stripScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.da-thumb{
+  width:66px;height:66px;border-radius:12px;flex-shrink:0;
+  background:#f0ede6;display:flex;align-items:center;justify-content:center;font-size:1.7rem;
+  border:1px solid #e8e4dc;
+}
+.safe-pill{
+  display:inline-flex;align-items:center;gap:6px;
+  background:#eef7e8;border:1.5px solid #b8d8a8;
+  border-radius:50px;padding:8px 16px;margin:0 auto;
+  font-size:.8rem;font-weight:600;color:var(--green-dark);
+}
+.safe-pill-dot{
+  width:16px;height:16px;background:var(--green-mid);border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+}
+.safe-pill-dot svg{width:9px;height:9px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+
+/* insights fan */
+.ins-box{
+  background:#fff;border-radius:16px;padding:16px;border:1px solid #eee;
+  display:flex;flex-direction:column;align-items:center;
+}
+.fan{position:relative;width:200px;height:160px;margin:0 auto}
+.fan-card{
+  position:absolute;width:120px;height:110px;border-radius:14px;
+  background:#f0ede6;border:1px solid #e0dcd4;
+  display:flex;align-items:center;justify-content:center;font-size:2.8rem;
+  box-shadow:0 4px 16px rgba(0,0,0,.09);
+  transition:transform .4s ease;
+}
+.f0{left:50%;top:20px;transform:translateX(-50%) rotate(-9deg);z-index:1}
+.f1{left:38%;top:12px;transform:translateX(-50%) rotate(-3deg);z-index:2}
+.f2{left:62%;top:16px;transform:translateX(-50%) rotate(6deg);z-index:3}
+.fan:hover .f0{transform:translateX(-50%) rotate(-15deg) translateY(-10px)}
+.fan:hover .f2{transform:translateX(-50%) rotate(12deg) translateY(-10px)}
+
+/* ─────────────────────────────── HEALTH BENEFITS ─────────────────────────────── */
+.health{background:var(--green-dark);padding:80px 0 0}
+.health-top{
+  display:grid;grid-template-columns:1fr 1fr;gap:60px;
+  align-items:start;padding:0 60px 60px;max-width:1080px;margin:0 auto;
+}
+.health-left h2{
+  font-family:'Instrument Serif',serif;font-style:italic;
+  font-size:clamp(2rem,4vw,3rem);color:#fff;
+  letter-spacing:-.5px;line-height:1.15;margin-bottom:16px;
+}
+.health-left p{font-size:.9rem;color:rgba(255,255,255,.72);line-height:1.65;margin-bottom:24px}
+.btn-dl-white{
+  display:inline-flex;align-items:center;gap:8px;
+  background:#fff;color:var(--green-dark);
+  border:none;padding:10px 22px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:600;
+  cursor:pointer;transition:background .2s,transform .15s;
+}
+.btn-dl-white:hover{background:#f0f5f0;transform:translateY(-1px)}
+.btn-dl-white svg{width:15px;height:15px;fill:var(--green-dark)}
+
+/* scrolling benefit cards */
+.benefit-cards-area{position:relative;overflow:hidden}
+.benefit-scroll{display:flex;gap:20px;width:max-content;padding:0 0 40px}
+.benefit-scroll.anim{animation:bScroll 28s linear infinite}
+@keyframes bScroll{0%{transform:translateX(0)}100%{transform:translateX(-50%)}}
+.b-card{
+  width:340px;flex-shrink:0;background:#fff;border-radius:20px;
+  padding:24px;box-shadow:0 4px 20px rgba(0,0,0,.07);
+}
+.b-card-label{font-size:.75rem;font-weight:700;color:var(--green-mid);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:12px}
+.b-card-title{font-family:'Instrument Serif',serif;font-size:1.15rem;color:var(--green-dark);margin-bottom:8px}
+.b-card-list{display:flex;flex-direction:column;gap:8px}
+.b-item{display:flex;align-items:flex-start;gap:9px;font-size:.82rem;color:var(--text-mid);line-height:1.55}
+
+/* score showcase */
+.score-showcase{
+  background:#f5f5f5;border-radius:20px;padding:20px;
+  display:flex;flex-direction:column;gap:0;
+}
+.showcase-imgs{
+  display:flex;justify-content:center;align-items:flex-end;gap:-10px;
+  height:130px;margin-bottom:16px;position:relative;
+}
+.sc-img{
+  width:80px;height:110px;border-radius:14px;background:#e8e4d8;
+  display:flex;align-items:center;justify-content:center;font-size:2rem;
+  box-shadow:0 4px 14px rgba(0,0,0,.1);border:2px solid #fff;
+  position:absolute;
+}
+.sc-img.i0{left:50%;transform:translateX(-50%) rotate(-5deg);z-index:1}
+.sc-img.i1{left:38%;transform:translateX(-50%) rotate(-10deg);z-index:0;opacity:.85}
+.sc-img.i2{left:62%;transform:translateX(-50%) rotate(4deg);z-index:0;opacity:.85}
+.showcase-prod{
+  display:flex;align-items:center;gap:12px;padding:14px;
+  background:#fff;border-radius:14px;
+}
+.sp-thumb{
+  width:48px;height:48px;border-radius:10px;background:#f0ede6;
+  display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0;
+}
+.sp-name{font-weight:700;font-size:.9rem;color:var(--text)}
+.sp-score{font-size:.78rem;color:var(--muted);display:flex;align-items:center;gap:5px;margin-top:2px}
+.sp-score .exc{font-weight:600;color:var(--green-mid)}
+.pos-neg{display:flex;gap:10px;margin-top:12px}
+.pn-btn{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px;border-radius:50px;font-size:.78rem;font-weight:600;
+  border:1.5px solid;cursor:pointer;transition:transform .2s;
+}
+.pn-btn:hover{transform:scale(1.03)}
+.pn-pos{border-color:#a8d898;color:var(--green-dark);background:#eef7e8}
+.pn-neg{border-color:#f8a098;color:#c04040;background:#fef2f1}
+.pn-btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:2.5}
+
+/* ─────────────────────────────── PROACTIVE INGREDIENT FILTERING ─────────────────────────────── */
+.ingredient-section{background:#fff;padding:80px 0}
+.ingredient-inner{
+  max-width:1080px;margin:0 auto;padding:0 60px;
+  display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;
+}
+.ingredient-left h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(1.6rem,3vw,2.4rem);
+  color:var(--green-dark);letter-spacing:-.5px;margin-bottom:20px;
+}
+.ingr-list{display:flex;flex-direction:column;gap:10px}
+.ingr-item{display:flex;align-items:flex-start;gap:9px;font-size:.85rem;color:var(--text-mid);line-height:1.55}
+
+/* pink tag cloud */
+.tag-cloud-box{
+  background:var(--pink-bg);border-radius:20px;
+  padding:28px;min-height:280px;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;justify-content:center;
+}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.ing-tag{
+  display:inline-flex;align-items:center;gap:5px;
+  background:#fff;border-radius:50px;padding:6px 12px;
+  font-size:.75rem;font-weight:500;color:#333;
+  box-shadow:0 2px 8px rgba(0,0,0,.07);white-space:nowrap;
+}
+.ing-tag .t-check{color:var(--green-mid);font-weight:700}
+.ing-tag .t-x{color:var(--score-red);font-weight:700}
+
+/* real health outcomes */
+.real-health{
+  max-width:1080px;margin:0 auto;padding:0 60px;
+  display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:center;
+  margin-top:60px;
+}
+.rh-left h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(1.5rem,3vw,2.2rem);
+  color:var(--green-dark);letter-spacing:-.5px;margin-bottom:20px;
+}
+.rh-avoc-box{
+  background:#f5f0e0;border-radius:20px;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  height:260px;
+}
+.rh-avoc-box svg{width:200px;height:200px}
+
+/* ─────────────────────────────── REAL MOTHERS ─────────────────────────────── */
+.mothers{padding:80px 0;background:#fff;position:relative;overflow:hidden}
+.mothers-inner{max-width:1080px;margin:0 auto;padding:0 60px}
+.mothers-layout{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start;position:relative}
+
+/* left: b&w photo + overlaid review */
+.mothers-left{position:relative}
+.bw-photo{
+  width:100%;max-width:480px;height:400px;border-radius:20px;overflow:hidden;
+  background:#2a2a2a;position:relative;
+}
+.bw-photo-inner{
+  width:100%;height:100%;
+  background:linear-gradient(145deg,#555 0%,#333 40%,#222 100%);
+  display:flex;align-items:center;justify-content:center;
+  font-size:6rem;filter:grayscale(1);
+}
+.overlay-review{
+  position:absolute;bottom:20px;left:16px;right:16px;
+  background:#fff;border-radius:14px;padding:14px 16px;
+  box-shadow:0 4px 20px rgba(0,0,0,.12);
+}
+.or-text{font-size:.8rem;color:#444;line-height:1.55;margin-bottom:10px}
+.or-user{display:flex;align-items:center;gap:8px}
+.or-av{width:30px;height:30px;border-radius:50%;background:#c49070;display:flex;align-items:center;justify-content:center;font-size:.6rem;font-weight:700;color:#fff}
+.or-name{font-size:.78rem;font-weight:700;color:#111}
+.or-stars{color:var(--gold);font-size:.7rem;letter-spacing:1px}
+
+/* leaf shapes */
+.leaf-shape{
+  position:absolute;width:90px;height:90px;border-radius:0 50% 50% 50%;
+  background:#e0eed8;opacity:.6;pointer-events:none;
+}
+.leaf-1{top:-20px;left:-30px;transform:rotate(-30deg)}
+.leaf-2{top:60px;left:-20px;transform:rotate(20deg);width:60px;height:60px}
+
+/* right: title + floating cards */
+.mothers-right{display:flex;flex-direction:column;gap:0}
+.mothers-title{margin-bottom:20px}
+.mothers-title h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(2rem,4vw,3rem);
+  color:var(--green-dark);letter-spacing:-.5px;line-height:1.1;
+}
+.mothers-subtitle{font-size:.87rem;color:var(--muted);margin-top:8px;margin-bottom:8px}
+.read-reviews{font-size:.85rem;color:var(--green-dark);font-weight:600;text-decoration:none;display:flex;align-items:center;gap:5px;margin-bottom:24px}
+.read-reviews:hover{text-decoration:underline}
+.review-stack{display:flex;flex-direction:column;gap:12px}
+.rev-card{background:#fff;border-radius:16px;padding:18px;box-shadow:0 2px 16px rgba(0,0,0,.06);border:1px solid #f0f0f0}
+.rev-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rev-av{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.63rem;font-weight:700;color:#fff;flex-shrink:0}
+.ra-a{background:#c49070}.ra-b{background:#8aafa4}.ra-c{background:#b29ab8}
+.rev-name{font-size:.85rem;font-weight:700;color:#111}
+.rev-stars{color:var(--gold);font-size:.78rem;letter-spacing:1px}
+.rev-text{font-size:.83rem;color:#444;line-height:1.6}
+
+/* ─────────────────────────────── COMPARISON ─────────────────────────────── */
+.compare{padding:80px 0;background:#fafaf8}
+.compare-inner{max-width:900px;margin:0 auto;padding:0 40px}
+.compare-title{text-align:center;margin-bottom:32px}
+.compare-title h2{font-family:'Instrument Serif',serif;font-size:clamp(1.6rem,3vw,2.4rem);color:var(--green-dark);letter-spacing:-.5px}
+.compare-dl{display:flex;justify-content:center;margin-bottom:32px}
+.comp-table{
+  background:#fff;border-radius:20px;overflow:hidden;
+  border:1px solid #eee;box-shadow:0 4px 24px rgba(0,0,0,.05);
+}
+.comp-head{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  border-bottom:1px solid #eee;padding:20px 28px;background:#fff;
+}
+.ch-empty{}
+.ch-cell{text-align:center}
+.ch-icon{
+  width:44px;height:44px;border-radius:12px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.5rem;margin:0 auto 6px;
+}
+.ch-icon.olive{background:#f0f5e8}
+.ch-icon.other1{background:#fff5ec}
+.ch-icon.other2{background:#f5f5f5}
+.ch-name{font-size:.8rem;font-weight:600;color:var(--muted)}
+.ch-name.olive{color:var(--green-dark)}
+.comp-row{
+  display:grid;grid-template-columns:2fr 1fr 1fr 1fr;
+  padding:15px 28px;border-bottom:1px solid #f5f5f5;align-items:center;
+}
+.comp-row:last-child{border:none}
+.cr-feat{font-size:.85rem;color:var(--muted)}
+.cr-cell{text-align:center;font-size:1.1rem}
+.cr-yes{color:var(--green-mid)}
+.cr-no{color:var(--score-red)}
+
+/* ─────────────────────────────── PRICING ─────────────────────────────── */
+.pricing{padding:80px 0;background:#fff}
+.pricing-inner{max-width:820px;margin:0 auto;padding:0 40px}
+.pricing-title{text-align:center;margin-bottom:40px}
+.pricing-title h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.5vw,2.8rem);
+  color:var(--green-dark);letter-spacing:-.5px;line-height:1.15;
+}
+.pricing-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px;position:relative}
+.pr-card{
+  background:#f8f8f6;border-radius:20px;padding:32px;
+  border:1.5px solid #eee;transition:transform .25s;
+  position:relative;overflow:hidden;
+}
+.pr-card:hover{transform:translateY(-3px)}
+.pr-card.featured{background:var(--green-dark);border-color:var(--green-dark)}
+.pr-avoc{font-size:2.5rem;margin-bottom:12px}
+.pr-tier{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:2px;color:var(--muted);margin-bottom:8px}
+.pr-card.featured .pr-tier{color:rgba(255,255,255,.6)}
+.pr-price{font-family:'Instrument Serif',serif;font-size:2.8rem;color:var(--green-dark);letter-spacing:-1px;display:flex;align-items:baseline;gap:2px}
+.pr-card.featured .pr-price{color:#fff}
+.pr-period{font-size:.78rem;color:var(--muted);font-family:'DM Sans',sans-serif}
+.pr-card.featured .pr-period{color:rgba(255,255,255,.6)}
+.pr-orig{font-size:.78rem;color:var(--muted);text-decoration:line-through;margin-bottom:20px}
+.pr-card.featured .pr-orig{color:rgba(255,255,255,.45)}
+.pr-features{list-style:none;display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.pr-feat{display:flex;align-items:center;gap:9px;font-size:.85rem;color:var(--text-mid)}
+.pr-card.featured .pr-feat{color:rgba(255,255,255,.88)}
+.pr-check{
+  width:18px;height:18px;border-radius:50%;background:var(--green-mid);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.pr-card.featured .pr-check{background:rgba(255,255,255,.22)}
+.pr-check svg{width:9px;height:9px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-subscribe{
+  width:100%;padding:12px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:600;
+  cursor:pointer;transition:all .2s;
+  border:1.5px solid var(--green-dark);background:var(--green-dark);color:#fff;
+}
+.btn-subscribe:hover{background:var(--green-mid);border-color:var(--green-mid)}
+.btn-subscribe.outline{background:#fff;color:var(--green-dark)}
+.btn-subscribe.outline:hover{background:var(--green-dark);color:#fff}
+/* flower decoration */
+.flower-deco{
+  position:absolute;right:-30px;top:50%;transform:translateY(-50%);
+  width:200px;height:200px;opacity:.08;pointer-events:none;
+}
+
+/* ─────────────────────────────── PROTECT CTA ─────────────────────────────── */
+.protect{padding:60px 40px;background:#fff}
+.protect-card{
+  max-width:880px;margin:0 auto;border-radius:28px;overflow:hidden;
+  background:var(--green-dark);position:relative;
+}
+.protect-photo{
+  width:100%;height:280px;background:#1a3a10;
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.protect-photo-inner{
+  width:100%;height:100%;
+  background:linear-gradient(135deg,#3a6020 0%,#1e3a10 60%,#0e2008 100%);
+  display:flex;align-items:center;justify-content:center;
+}
+.protect-photo-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,transparent 30%,rgba(43,74,30,.85));
+}
+.protect-photo-emojis{font-size:5rem;display:flex;gap:16px;filter:brightness(.6)}
+.slider-dots{
+  position:absolute;bottom:16px;left:50%;transform:translateX(-50%);
+  display:flex;gap:6px;
+}
+.slider-dot{width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.5)}
+.slider-dot.on{background:#fff;width:16px;border-radius:3px}
+.protect-text{
+  padding:32px 40px 40px;text-align:center;
+}
+.protect-text h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(1.8rem,3.5vw,2.6rem);
+  color:#fff;letter-spacing:-.5px;line-height:1.2;margin-bottom:20px;
+}
+.btn-signup{
+  background:none;border:1.5px solid rgba(255,255,255,.5);
+  color:#fff;padding:11px 26px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;
+  cursor:pointer;transition:background .2s,border-color .2s;
+}
+.btn-signup:hover{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.8)}
+
+/* ─────────────────────────────── INDEPENDENT ─────────────────────────────── */
+.independent{padding:80px 40px;background:#fff}
+.indep-inner{max-width:900px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.indep-left{}
+.indep-big{
+  font-family:'Instrument Serif',serif;font-style:italic;
+  font-size:clamp(3rem,8vw,7rem);line-height:.95;letter-spacing:-3px;
+  color:#e0788a;/* pink */
+}
+.indep-right{}
+.indep-tagline{font-weight:700;font-size:1.1rem;color:var(--green-dark);margin-bottom:12px}
+.indep-body{font-size:.9rem;line-height:1.65;color:var(--text-mid);font-weight:500}
+.indep-body .green{color:var(--green-mid)}
+.indep-body .pink{color:#e0788a}
+
+/* ─────────────────────────────── FAQ ─────────────────────────────── */
+.faq{padding:80px 40px;background:#fff}
+.faq-card{
+  max-width:820px;margin:0 auto;
+  background:var(--cream-faq);border-radius:24px;padding:48px 48px 40px;
+}
+.faq-header{text-align:center;margin-bottom:32px}
+.faq-header h2{
+  font-family:'Instrument Serif',serif;font-size:clamp(1.6rem,3vw,2.2rem);
+  color:var(--green-dark);letter-spacing:-.5px;display:inline;
+}
+.faq-avoc{font-size:1.8rem;vertical-align:middle;margin-left:8px}
+.faq-dl{display:flex;justify-content:center;margin-bottom:32px}
+.faq-list{display:flex;flex-direction:column}
+.faq-item{border-bottom:1px solid rgba(0,0,0,.1)}
+.faq-q{
+  width:100%;display:flex;align-items:center;justify-content:space-between;
+  background:none;border:none;padding:18px 0;text-align:left;
+  font-family:'DM Sans',sans-serif;font-size:.88rem;font-weight:500;
+  color:var(--text);cursor:pointer;gap:12px;transition:color .2s;
+}
+.faq-q:hover{color:var(--green-dark)}
+.faq-q strong{font-weight:700}
+.faq-plus{
+  width:26px;height:26px;border-radius:50%;background:var(--green-dark);
+  color:#fff;font-size:1.1rem;display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;transition:transform .3s,background .2s;line-height:1;
+}
+.faq-item.open .faq-plus{transform:rotate(45deg);background:var(--score-red)}
+.faq-a{
+  max-height:0;overflow:hidden;
+  font-size:.85rem;color:var(--muted);line-height:1.7;
+  transition:max-height .4s ease,padding .3s;padding-right:40px;
+}
+.faq-item.open .faq-a{max-height:160px;padding-bottom:16px;padding-right:40px}
+
+/* ─────────────────────────────── KEEP SAFE ─────────────────────────────── */
+.keep-safe{padding:0 40px 80px;background:#fff}
+.ks-card{
+  max-width:880px;margin:0 auto;border-radius:24px;overflow:hidden;
+  background:#1a1a1a;position:relative;
+}
+.ks-photo{
+  width:100%;height:260px;position:relative;
+  background:linear-gradient(135deg,#3a2010 0%,#1a0a00 100%);
+  display:flex;align-items:center;justify-content:center;
+  overflow:hidden;
+}
+.ks-photo-emojis{font-size:5rem;display:flex;gap:20px;opacity:.7;filter:brightness(.7)}
+.ks-photo-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,.55));
+}
+.ks-content{padding:32px 40px;color:#fff}
+.ks-title{font-family:'Instrument Serif',serif;font-size:clamp(1.4rem,2.5vw,1.9rem);margin-bottom:20px;color:#fff}
+.ks-items{display:flex;flex-direction:column;gap:10px;margin-bottom:24px}
+.ks-item{display:flex;align-items:center;gap:10px;font-size:.88rem;color:rgba(255,255,255,.85)}
+.ks-check{
+  width:20px;height:20px;border-radius:50%;background:var(--green-mid);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.ks-check svg{width:10px;height:10px;stroke:#fff;fill:none;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}
+.btn-dl-outline{
+  display:inline-flex;align-items:center;gap:8px;
+  background:none;border:1.5px solid rgba(255,255,255,.5);color:#fff;
+  padding:11px 22px;border-radius:50px;
+  font-family:'DM Sans',sans-serif;font-size:.85rem;font-weight:500;
+  cursor:pointer;transition:background .2s,border-color .2s;
+}
+.btn-dl-outline:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.8)}
+.btn-dl-outline svg{width:15px;height:15px;fill:#fff}
+
+/* ─────────────────────────────── FOOTER ─────────────────────────────── */
+footer{background:#fff;padding:0 40px 60px}
+.footer-card{
+  max-width:880px;margin:0 auto;
+  background:var(--footer-green);border-radius:24px;
+  padding:48px 48px 36px;
+}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:40px;margin-bottom:36px}
+.footer-brand-row{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.footer-logo-mark{width:36px;height:36px}
+.footer-brand-name{
+  font-family:'DM Sans',sans-serif;font-weight:700;font-size:1.3rem;color:#fff;
+}
+.footer-desc{font-size:.8rem;color:rgba(255,255,255,.65);line-height:1.6;margin-bottom:16px}
+.footer-email-wrap{
+  display:flex;border-radius:50px;overflow:hidden;border:1px solid rgba(255,255,255,.25);
+  background:rgba(255,255,255,.1);
+}
+.footer-email-wrap input{
+  flex:1;padding:10px 14px;background:none;border:none;outline:none;
+  font-family:'DM Sans',sans-serif;font-size:.8rem;color:#fff;
+}
+.footer-email-wrap input::placeholder{color:rgba(255,255,255,.45)}
+.footer-email-wrap button{
+  padding:10px 18px;background:#fff;color:var(--green-dark);border:none;
+  font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;
+  border-radius:50px;margin:3px;transition:background .2s;
+}
+.footer-email-wrap button:hover{background:#f0f5e8}
+.footer-col-title{font-size:.8rem;font-weight:700;color:rgba(255,255,255,.5);text-transform:uppercase;letter-spacing:1.5px;margin-bottom:14px}
+.footer-links{list-style:none;display:flex;flex-direction:column;gap:9px}
+.footer-links a{text-decoration:none;color:rgba(255,255,255,.75);font-size:.82rem;transition:color .2s}
+.footer-links a:hover{color:#fff}
+.footer-bottom{
+  border-top:1px solid rgba(255,255,255,.15);padding-top:20px;
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;
+}
+.footer-bottom-links{display:flex;gap:20px}
+.footer-bottom-links a{font-size:.78rem;color:rgba(255,255,255,.55);text-decoration:none;transition:color .2s}
+.footer-bottom-links a:hover{color:#fff}
+.footer-copy{font-size:.78rem;color:rgba(255,255,255,.4)}
+
+/* ─────────────────────────────── RESPONSIVE ─────────────────────────────── */
+@media(max-width:900px){
+  nav{padding:0 18px}
+  .nav-links{display:none}
+  .hiw-grid,.health-top,.ingredient-inner,.real-health,.mothers-layout,.indep-inner,.pricing-grid,.footer-grid{grid-template-columns:1fr}
+  .sec-wrap,.health-top,.ingredient-inner,.real-health,.mothers-inner{padding:0 20px}
+  .faq-card,.footer-card,.protect-card,.ks-card{margin:0}
+  .side-imgs{display:none}
+  .phone-stage{height:460px}
+  .bw-photo{max-width:100%}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════ NAV ═══════════════ -->
+<nav id="nav">
+  <a href="#" class="nav-logo">
+    <!-- SVG logo: olive character with face -->
+    <svg class="logo-mark" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- body -->
+      <ellipse cx="40" cy="48" rx="22" ry="26" fill="#7ab648"/>
+      <!-- shine -->
+      <ellipse cx="33" cy="36" rx="5" ry="7" fill="#9ed168" opacity=".5"/>
+      <!-- eyes -->
+      <circle cx="33" cy="44" r="4" fill="#fff"/>
+      <circle cx="47" cy="44" r="4" fill="#fff"/>
+      <circle cx="34" cy="44" r="2.2" fill="#2b3a1e"/>
+      <circle cx="48" cy="44" r="2.2" fill="#2b3a1e"/>
+      <!-- eye shine -->
+      <circle cx="34.8" cy="43.2" r=".9" fill="#fff"/>
+      <circle cx="48.8" cy="43.2" r=".9" fill="#fff"/>
+      <!-- smile -->
+      <path d="M33 52 Q40 57 47 52" stroke="#2b3a1e" stroke-width="2" stroke-linecap="round" fill="none"/>
+      <!-- stem -->
+      <path d="M40 22 Q44 14 50 12" stroke="#5a8a28" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+      <!-- leaf -->
+      <ellipse cx="52" cy="10" rx="6" ry="10" fill="#7ab648" transform="rotate(30 52 10)"/>
+    </svg>
+    <span class="logo-text">olive</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#">Solutions <span class="chev"></span></a></li>
+    <li><a href="#">Features</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">Blog <span class="chev"></span></a></li>
+    <li><a href="#">Restaurants</a></li>
+    <li><a href="#">Food <span class="chev"></span></a></li>
+  </ul>
+
+  <div class="nav-right">
+    <button class="btn-signin">Sign in</button>
+    <a href="#" class="btn-get-olive">
+      Get Olive
+      <svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="hero-content">
+    <!-- trust bar -->
+    <div class="trust-bar">
+      <div class="avatar-row">
+        <div class="av av-1">AK</div>
+        <div class="av av-2">SL</div>
+        <div class="av av-3">RJ</div>
+        <div class="av av-4">MP</div>
+        <div class="av av-5">9k+</div>
+      </div>
+      <span class="trust-text">Trusted by thousands of healthy families</span>
+    </div>
+
+    <h1 class="hero-h1">The Safest Way to<br>Shop for Groceries</h1>
+
+    <p class="hero-sub">Use the Olive Food Scanner App to Instantly Eliminate Harmful Ingredients from Your Family's Diet and Get Expert-Backed Food Insights</p>
+
+    <div class="hero-cta">
+      <button class="btn-dl-ios">
+        <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download for iOS
+      </button>
+    </div>
+  </div>
+
+  <!-- PHONE STAGE -->
+  <div class="phone-stage">
+    <!-- side blurred product thumbnails -->
+    <div class="side-imgs">
+      <div class="side-img-wrap">
+        <div class="side-thumb dim">🥛</div>
+        <div class="side-thumb">🥗</div>
+      </div>
+      <div class="side-img-wrap">
+        <div class="side-thumb">🍿</div>
+        <div class="side-thumb dim">🧴</div>
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="phone-outer">
+        <div class="phone-notch"></div>
+        <div class="phone-screen">
+          <div class="phone-track" id="phoneTrack">
+
+            <!-- SLIDE 1: Late July -->
+            <div class="phone-slide">
+              <div class="s-prod-img" style="background:#e8f0d8">
+                <span class="emoji-ph">🌽</span>
+                <span class="s-brand-tag" style="color:#c84;background:rgba(255,255,255,.9)">Campbell's</span>
+              </div>
+              <div class="s-name">Late July Snacks Thin and Crispy Organic Tortilla C…</div>
+              <div class="s-brand">Late July <span class="s-camp">· Campbell's</span></div>
+              <div class="s-score-row">
+                <div class="s-score">
+                  <div class="s-dot" style="background:var(--score-amber)"></div>
+                  <span class="s-num" style="color:var(--score-amber)">58/100</span>
+                  <span class="s-lbl">Limit</span>
+                </div>
+                <div class="s-acts"><span>♡</span><span>↗</span></div>
+              </div>
+              <div class="s-oliver">
+                <div class="s-oliver-hdr">
+                  <svg width="18" height="18" viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="48" rx="22" ry="26" fill="#7ab648"/><circle cx="33" cy="44" r="4" fill="#fff"/><circle cx="47" cy="44" r="4" fill="#fff"/><circle cx="34" cy="44" r="2.2" fill="#2b3a1e"/><circle cx="48" cy="44" r="2.2" fill="#2b3a1e"/></svg>
+                  Oliver Says:
+                </div>
+                <div class="s-oliver-body">"This snack's score is primarily affected by the presence of organic sunflower oil and safflower oil, which are considered seed oils and can be less healthy for your family. While it does have some organic ingredients, the high level of seed oils suggests it's best to enjoy this treat only occasionally."</div>
+              </div>
+              <div class="s-breakdown">Breakdown</div>
+            </div>
+
+            <!-- SLIDE 2: Organic Bagels -->
+            <div class="phone-slide">
+              <div class="s-prod-img" style="background:#f5e8d0">
+                <span class="emoji-ph">🥯</span>
+              </div>
+              <div class="s-name">Organic Bagels</div>
+              <div class="s-brand">Killer Dave's</div>
+              <div class="s-score-row">
+                <div class="s-score">
+                  <div class="s-dot" style="background:var(--score-red)"></div>
+                  <span class="s-num" style="color:var(--score-red)">43/100</span>
+                  <span class="s-lbl">Avoid</span>
+                </div>
+                <div class="s-acts"><span>♡</span><span>↗</span></div>
+              </div>
+              <div class="s-oliver">
+                <div class="s-oliver-hdr">
+                  <svg width="18" height="18" viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="48" rx="22" ry="26" fill="#7ab648"/><circle cx="33" cy="44" r="4" fill="#fff"/><circle cx="47" cy="44" r="4" fill="#fff"/><circle cx="34" cy="44" r="2.2" fill="#2b3a1e"/><circle cx="48" cy="44" r="2.2" fill="#2b3a1e"/></svg>
+                  Oliver Says:
+                </div>
+                <div class="s-oliver-body">"This bread's low score mainly comes from the use of organic expeller pressed canola oil, which is a type of seed oil that can be harmful, along with the presence of organic cane sugar, which is a processed sugar that doesn't align with your goal of minimizing processed foods for your family."</div>
+              </div>
+              <div class="s-breakdown">Breakdown</div>
+            </div>
+
+            <!-- SLIDE 3: Cacao-nectar Bar (high score) -->
+            <div class="phone-slide">
+              <div class="s-prod-img" style="background:#2b4a1e">
+                <span class="emoji-ph">🍫</span>
+              </div>
+              <div class="s-name">Cacao-nectar Bar, Oregon Peppermint</div>
+              <div class="s-brand">Honey Mama's</div>
+              <div class="s-score-row">
+                <div class="s-score">
+                  <div class="s-dot" style="background:var(--score-green)"></div>
+                  <span class="s-num" style="color:var(--score-green)">85/100</span>
+                  <span class="s-lbl">Excellent</span>
+                </div>
+                <div class="s-acts"><span>♡</span><span>↗</span></div>
+              </div>
+              <div class="s-oliver">
+                <div class="s-oliver-hdr">
+                  <svg width="18" height="18" viewBox="0 0 80 80" fill="none"><ellipse cx="40" cy="48" rx="22" ry="26" fill="#7ab648"/><circle cx="33" cy="44" r="4" fill="#fff"/><circle cx="47" cy="44" r="4" fill="#fff"/><circle cx="34" cy="44" r="2.2" fill="#2b3a1e"/><circle cx="48" cy="44" r="2.2" fill="#2b3a1e"/></svg>
+                  Oliver Says:
+                </div>
+                <div class="s-oliver-body">"This treat scored well, mainly because it uses wholesome ingredients like raw local honey and organic coconut, but it still has processed sugars from the honey, which can be a concern when looking to avoid processed foods for your family."</div>
+              </div>
+              <div class="s-breakdown">Breakdown</div>
+            </div>
+
+          </div><!-- /phone-track -->
+        </div><!-- /phone-screen -->
+      </div><!-- /phone-outer -->
+
+      <div class="phone-dots" id="phoneDots">
+        <div class="pd on" onclick="goSlide(0)"></div>
+        <div class="pd" onclick="goSlide(1)"></div>
+        <div class="pd" onclick="goSlide(2)"></div>
+      </div>
+    </div><!-- /phone -->
+  </div><!-- /phone-stage -->
+</section>
+
+<!-- ═══════════════ HOW IT WORKS ═══════════════ -->
+<section class="hiw">
+  <div class="sec-wrap">
+    <div class="hiw-title reveal">
+      <h2>How the Olive Food Scanner App Works</h2>
+      <span class="hiw-avoc">🥑</span>
+    </div>
+    <div class="hiw-grid">
+
+      <!-- Scan & Detect -->
+      <div class="hiw-card reveal">
+        <div class="hiw-label">Scan &amp; Detect</div>
+        <div class="scan-box">
+          <div class="scan-frame">
+            <div class="sc tl"></div><div class="sc tr"></div>
+            <div class="sc bl"></div><div class="sc br"></div>
+            <div class="scan-avoc">🥑</div>
+            <div class="scan-line"></div>
+            <div class="scan-dot-g"></div>
+            <div class="scan-star">✦</div>
+          </div>
+          <div class="scan-barcode">46291 37625</div>
+        </div>
+        <div class="hiw-card-desc">When you open Olive simply scan the barcode to instantly detect product ingredients. Olive's intuitive design means busy parents can quickly see which items contain harmful substances, delivering peace of mind with every scan.</div>
+      </div>
+
+      <!-- Data Analysis -->
+      <div class="hiw-card reveal" style="transition-delay:.12s">
+        <div class="hiw-label">Data Analysis &amp; Validation</div>
+        <div class="da-box">
+          <div class="da-strip-wrap">
+            <div class="da-strip">
+              <div class="da-thumb">🥗</div><div class="da-thumb">🥤</div>
+              <div class="da-thumb">🍿</div><div class="da-thumb">🥣</div>
+              <div class="da-thumb">🍪</div><div class="da-thumb">🧴</div>
+              <div class="da-thumb">🥛</div>
+              <!-- duplicate for seamless -->
+              <div class="da-thumb">🥗</div><div class="da-thumb">🥤</div>
+              <div class="da-thumb">🍿</div><div class="da-thumb">🥣</div>
+              <div class="da-thumb">🍪</div><div class="da-thumb">🧴</div>
+              <div class="da-thumb">🥛</div>
+            </div>
+          </div>
+          <div style="text-align:center">
+            <div class="safe-pill">
+              <div class="safe-pill-dot">
+                <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              Safe to consume
+            </div>
+          </div>
+        </div>
+        <div class="hiw-card-desc">After scanning, our food scanner app compares product data with an extensive, up-to-date food database. Using expert nutritional guidelines, Olive filters out potentially dangerous ingredients so you never have to second guess.</div>
+      </div>
+
+      <!-- Actionable Insights -->
+      <div class="hiw-card reveal" style="transition-delay:.24s">
+        <div class="hiw-label">Actionable Insights &amp; Recommendations</div>
+        <div class="ins-box">
+          <div class="fan">
+            <div class="fan-card f0">🥬</div>
+            <div class="fan-card f1">🫙</div>
+            <div class="fan-card f2">🌾</div>
+          </div>
+        </div>
+        <div class="hiw-card-desc">Once analyzed, Olive provides tailored insights and healthier product suggestions. Olive proactively flags harmful ingredients and offers personalized recommendations, empowering you to make better choices for your family's health &amp; nutrition.</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ HEALTH BENEFITS ═══════════════ -->
+<section class="health">
+  <div class="health-top">
+    <div class="reveal-l">
+      <h2>Health Benefits of Using Olive</h2>
+      <p>Olive proactively flags harmful ingredients and offers personalized recommendations, empowering you to make better choices for your family's health.</p>
+      <button class="btn-dl-white">
+        <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download for iOS
+      </button>
+    </div>
+    <div class="reveal-r">
+      <!-- Achieve Nutritional Clarity card -->
+      <div style="background:#fff;border-radius:20px;padding:24px;box-shadow:0 4px 24px rgba(0,0,0,.08)">
+        <div style="margin-bottom:14px;font-weight:700;font-size:.9rem;color:var(--green-dark)">Achieve Nutritional Clarity</div>
+
+        <!-- Straus fan photos -->
+        <div class="score-showcase" style="background:#f0f5e8;border-radius:16px;padding:16px;margin-bottom:16px">
+          <div class="showcase-imgs">
+            <div class="sc-img i1">🫙</div>
+            <div class="sc-img i0">🍦</div>
+            <div class="sc-img i2">🧆</div>
+          </div>
+        </div>
+
+        <!-- Straus product row -->
+        <div class="showcase-prod" style="margin-bottom:16px">
+          <div class="sp-thumb">🍦</div>
+          <div>
+            <div class="sp-name">Straus Ice Cream</div>
+            <div class="sp-score">
+              <span style="font-weight:700;color:var(--score-green)">96/100</span>
+              <span class="exc">Excellent</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Positives / Negatives tabs -->
+        <div class="pos-neg">
+          <div class="pn-btn pn-pos">
+            <svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg>
+            Positives
+          </div>
+          <div class="pn-btn pn-neg">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+            Negatives
+          </div>
+        </div>
+
+        <!-- checklist -->
+        <div style="display:flex;flex-direction:column;gap:9px;margin-top:16px">
+          <div class="b-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Olive breaks down every ingredient into clear, actionable information.</div>
+          <div class="b-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Olive scores products out of 100 based on additives, seed oils, processing level, and detected toxins.</div>
+          <div class="b-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Our ranking system is designed by registered holistic health experts.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PROACTIVE INGREDIENT FILTERING ═══════════════ -->
+<section class="ingredient-section">
+  <div class="ingredient-inner">
+    <div class="reveal-l">
+      <h2>Proactive Ingredient Filtering</h2>
+      <div class="ingr-list" style="margin-bottom:28px">
+        <div class="ingr-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Olive flags harmful additives and controversial ingredients before they become mainstream concerns.</div>
+        <div class="ingr-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Keeps you ahead of potential food safety concerns.</div>
+        <div class="ingr-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Gives busy parents the confidence to make safer food choices every time.</div>
+      </div>
+    </div>
+    <div class="reveal-r">
+      <!-- Pink tag cloud — same as real site -->
+      <div class="tag-cloud-box">
+        <div class="tag-cloud">
+          <div class="ing-tag"><span class="t-check">✓</span> Organic Ingredients</div>
+          <div class="ing-tag"><span class="t-x">✕</span> No MSG</div>
+          <div class="ing-tag"><span class="t-check">✓</span> Gluten-Free</div>
+          <div class="ing-tag"><span class="t-check">✓</span> Low PFAS</div>
+          <div class="ing-tag"><span class="t-x">✕</span> High Fibre</div>
+          <div class="ing-tag"><span class="t-check">✓</span> Cholesterol-Free</div>
+          <div class="ing-tag"><span class="t-x">✕</span> 100% Whole Grain</div>
+          <div class="ing-tag"><span class="t-x">✕</span> Monosodium Glutamate</div>
+          <div class="ing-tag"><span class="t-x">✕</span> TBHQ</div>
+          <div class="ing-tag"><span class="t-x">✕</span> Potassium Bromate</div>
+          <div class="ing-tag"><span class="t-x">✕</span> Saccharin</div>
+          <div class="ing-tag"><span class="t-x">✕</span> Aspartame</div>
+          <div class="ing-tag"><span class="t-x">✕</span> Palm Oil</div>
+          <div class="ing-tag"><span class="t-x">✕</span> Sodium Nitrite</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Real Health Outcomes row -->
+  <div class="real-health">
+    <div class="reveal-l">
+      <h2>Real Health Outcomes for Your Family</h2>
+      <div class="ingr-list" style="margin-top:16px">
+        <div class="ingr-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Empowers parents to feel more in control of their family's health.</div>
+        <div class="ingr-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Delivers personalized suggestions for healthier food choices.</div>
+        <div class="ingr-item"><div class="chk-icon"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Promotes long-term well-being through informed, balanced decisions.</div>
+      </div>
+    </div>
+    <div class="reveal-r">
+      <!-- cute avocado family illustration -->
+      <div class="rh-avoc-box">
+        <div style="font-size:5rem;display:flex;gap:8px;align-items:flex-end">
+          <span style="font-size:4rem">🥑</span>
+          <span style="font-size:5rem">🥑</span>
+          <span style="font-size:3.5rem">🥑</span>
+          <span style="font-size:2.5rem">🥑</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ REAL MOTHERS ═══════════════ -->
+<section class="mothers">
+  <div class="mothers-inner">
+    <div class="mothers-layout">
+
+      <!-- Left: b&w photo + overlaid review -->
+      <div class="mothers-left reveal-l">
+        <div class="leaf-shape leaf-1"></div>
+        <div class="leaf-shape leaf-2"></div>
+        <div class="bw-photo">
+          <div class="bw-photo-inner">👩‍👦</div>
+        </div>
+        <div class="overlay-review">
+          <div class="or-text">After just a week of using Olive, I feel more in control of my family's nutrition than ever before. It's empowering to make informed choices so quickly.</div>
+          <div class="or-user">
+            <div class="or-av">LM</div>
+            <div>
+              <div class="or-name">Lila M.</div>
+              <div class="or-stars">★★★★★</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: title + review cards -->
+      <div class="mothers-right reveal-r">
+        <div class="mothers-title">
+          <h2>Real Mothers<br>Real Results</h2>
+          <p class="mothers-subtitle">Join thousands of satisfied parents who trust Olive to help them make healthier choices for their families.</p>
+          <a href="#" class="read-reviews">read all 3,147+ reviews →</a>
+        </div>
+        <div class="review-stack">
+          <div class="rev-card">
+            <div class="rev-top">
+              <div class="rev-av ra-a">ML</div>
+              <div>
+                <div class="rev-name">Megan L.</div>
+                <div class="rev-stars">★★★★★</div>
+              </div>
+            </div>
+            <p class="rev-text">Olive has completely changed the way I shop for my family. I feel confident knowing exactly what's in our food before it ever hits our pantry.</p>
+          </div>
+          <div class="rev-card">
+            <div class="rev-top">
+              <div class="rev-av ra-b">TB</div>
+              <div>
+                <div class="rev-name">Tina B.</div>
+                <div class="rev-stars">★★★★★</div>
+              </div>
+            </div>
+            <p class="rev-text">Meal planning used to be stressful. Now I scan, get recommendations, and feel great about what my kids are eating. It's that easy.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ COMPARISON ═══════════════ -->
+<section class="compare">
+  <div class="compare-inner">
+    <div class="compare-title reveal">
+      <h2>Olive Food Scanner App vs. The Rest</h2>
+    </div>
+    <div class="compare-dl reveal" style="transition-delay:.1s">
+      <button class="btn-dl-ios">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download for iOS
+      </button>
+    </div>
+    <div class="comp-table reveal" style="transition-delay:.2s">
+      <div class="comp-head">
+        <div class="ch-empty"></div>
+        <div class="ch-cell">
+          <div class="ch-icon olive">🫒</div>
+          <div class="ch-name olive">Olive</div>
+        </div>
+        <div class="ch-cell">
+          <div class="ch-icon other1">🥕</div>
+          <div class="ch-name">App B</div>
+        </div>
+        <div class="ch-cell">
+          <div class="ch-icon other2">◎</div>
+          <div class="ch-name">App C</div>
+        </div>
+      </div>
+      <div class="comp-row"><span class="cr-feat">Detailed Product Breakdown</span><span class="cr-cell cr-yes">✔</span><span class="cr-cell cr-yes">✔</span><span class="cr-cell cr-yes">✔</span></div>
+      <div class="comp-row"><span class="cr-feat">Comprehensive Water Data</span><span class="cr-cell cr-yes">✔</span><span class="cr-cell cr-no">✖</span><span class="cr-cell cr-no">✖</span></div>
+      <div class="comp-row"><span class="cr-feat">Seed Oil Free Dining Map</span><span class="cr-cell cr-yes">✔</span><span class="cr-cell cr-no">✖</span><span class="cr-cell cr-no">✖</span></div>
+      <div class="comp-row"><span class="cr-feat">Seed Oil Flagging</span><span class="cr-cell cr-yes">✔</span><span class="cr-cell cr-no">✖</span><span class="cr-cell cr-yes">✔</span></div>
+      <div class="comp-row"><span class="cr-feat">Certified Lab-Testing Data</span><span class="cr-cell cr-yes">✔</span><span class="cr-cell cr-no">✖</span><span class="cr-cell cr-no">✖</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PRICING ═══════════════ -->
+<section class="pricing">
+  <div class="pricing-inner">
+    <div class="pricing-title reveal">
+      <h2>Healthy Choices<br>Honest Pricing</h2>
+    </div>
+    <div class="pricing-grid reveal" style="transition-delay:.1s;position:relative">
+
+      <!-- Flower decoration (top right) -->
+      <svg class="flower-deco" viewBox="0 0 200 200" fill="none">
+        <ellipse cx="100" cy="40" rx="24" ry="44" fill="#c8e0b8"/>
+        <ellipse cx="100" cy="40" rx="24" ry="44" fill="#c8e0b8" transform="rotate(60 100 100)"/>
+        <ellipse cx="100" cy="40" rx="24" ry="44" fill="#c8e0b8" transform="rotate(120 100 100)"/>
+        <ellipse cx="100" cy="40" rx="24" ry="44" fill="#c8e0b8" transform="rotate(180 100 100)"/>
+        <ellipse cx="100" cy="40" rx="24" ry="44" fill="#c8e0b8" transform="rotate(240 100 100)"/>
+        <ellipse cx="100" cy="40" rx="24" ry="44" fill="#c8e0b8" transform="rotate(300 100 100)"/>
+        <circle cx="100" cy="100" r="22" fill="#c8e0b8"/>
+      </svg>
+
+      <!-- Monthly -->
+      <div class="pr-card">
+        <div class="pr-avoc">🫒</div>
+        <div class="pr-tier">Monthly</div>
+        <div class="pr-price"><span>$14.99</span><span class="pr-period">/monthly</span></div>
+        <ul class="pr-features" style="margin-top:16px">
+          <li class="pr-feat"><div class="pr-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Unlimited Scans</li>
+          <li class="pr-feat"><div class="pr-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Unlimited Database Searches</li>
+          <li class="pr-feat"><div class="pr-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Comprehensive Lab-Testing Data</li>
+        </ul>
+        <button class="btn-subscribe">Subscribe</button>
+      </div>
+
+      <!-- Yearly (featured) -->
+      <div class="pr-card featured">
+        <div class="pr-avoc">🫒</div>
+        <div class="pr-tier">Yearly</div>
+        <div class="pr-price" style="color:#fff">
+          <span>$69.99</span>
+          <span class="pr-period" style="color:rgba(255,255,255,.6)">/yearly</span>
+        </div>
+        <div class="pr-orig">$179.88 /yearly</div>
+        <ul class="pr-features">
+          <li class="pr-feat"><div class="pr-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Everything in monthly plan</li>
+          <li class="pr-feat"><div class="pr-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Get 7 months free</li>
+          <li class="pr-feat"><div class="pr-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>60% Savings</li>
+        </ul>
+        <button class="btn-subscribe outline">Subscribe</button>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ PROTECT CTA ═══════════════ -->
+<section class="protect">
+  <div class="protect-card reveal">
+    <div class="protect-photo">
+      <div class="protect-photo-inner">
+        <div class="protect-photo-emojis">🛒🥦🥕🧅</div>
+      </div>
+      <div class="protect-photo-overlay"></div>
+      <div class="slider-dots">
+        <div class="slider-dot on"></div>
+        <div class="slider-dot"></div>
+        <div class="slider-dot"></div>
+      </div>
+    </div>
+    <div class="protect-text">
+      <h2>Protect Your Family<br>From Hidden Toxins</h2>
+      <button class="btn-signup">Sign up for Olive today</button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ 100% INDEPENDENT ═══════════════ -->
+<section class="independent">
+  <div class="indep-inner reveal">
+    <div class="indep-left">
+      <div class="indep-big">100%<br>Independent.<br>Always.</div>
+    </div>
+    <div class="indep-right">
+      <p class="indep-body">
+        We <span class="green">never monetize</span> through brand deals, affiliate links, or ads — so <span class="pink">you can trust</span> our <span class="green">recommendations</span> are always aligned with our users.
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FAQ ═══════════════ -->
+<section class="faq">
+  <div class="faq-card reveal">
+    <div class="faq-header">
+      <h2>Frequently Asked Questions by Parents</h2>
+      <span class="faq-avoc">🫒</span>
+    </div>
+    <div class="faq-dl">
+      <button class="btn-dl-ios">
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:white"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download for iOS
+      </button>
+    </div>
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">What is the <strong>Food Scanner App</strong> and how does it work? <span class="faq-plus">+</span></button>
+        <div class="faq-a">Olive's Food Scanner App lets you scan any barcode in seconds. Our AI cross-references a database of 500,000+ products and gives you a clear 0–100 safety score, with full ingredient breakdown and Oliver's personalised commentary.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">How does Olive ensure the accuracy of the <strong>Food Scanner App</strong> results? <span class="faq-plus">+</span></button>
+        <div class="faq-a">Our data is curated by registered holistic health experts and validated through certified lab-testing partnerships. We update the database continuously to reflect the latest nutritional research and food-safety findings.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Which products can I scan with the <strong>Food Scanner App</strong>? <span class="faq-plus">+</span></button>
+        <div class="faq-a">You can scan virtually any packaged food product sold in the US, Canada, and the UK — over 500,000 products across grocery stores, health food shops, and major retailers.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Can the <strong>Food Scanner App</strong> be customized to my family's dietary needs? <span class="faq-plus">+</span></button>
+        <div class="faq-a">Yes. You can create individual profiles for each family member — including children with specific sensitivities — and Olive will personalize scoring and alerts for each person's goals.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">Is my data secure when I use the Olive? <span class="faq-plus">+</span></button>
+        <div class="faq-a">Olive uses end-to-end encryption and never sells your personal data to third parties. We are 100% independent — no brand deals, affiliate links, or advertiser influence on our recommendations.</div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" onclick="toggleFaq(this)">When will the Android version of the <strong>Food Scanner App</strong> be available? <span class="faq-plus">+</span></button>
+        <div class="faq-a">Android is actively in development. Join our waitlist and we'll notify you the moment it goes live.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ KEEP SAFE ═══════════════ -->
+<section class="keep-safe">
+  <div class="ks-card reveal">
+    <div class="ks-photo">
+      <div style="position:absolute;inset:0;background:linear-gradient(135deg,#2a1a08 0%,#3a2010 40%,#1a0a00 100%)"></div>
+      <div class="ks-photo-overlay"></div>
+    </div>
+    <div class="ks-content">
+      <div class="ks-title">Keep your family safe with Olive</div>
+      <div class="ks-items">
+        <div class="ks-item"><div class="ks-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Effortless food scanning</div>
+        <div class="ks-item"><div class="ks-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Peace of mind for parents</div>
+        <div class="ks-item"><div class="ks-check"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"/></svg></div>Healthy product recommendations</div>
+      </div>
+      <button class="btn-dl-outline">
+        <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
+        Download for iOS
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════ FOOTER ═══════════════ -->
+<footer>
+  <div class="footer-card">
+    <div class="footer-grid">
+
+      <!-- Brand col -->
+      <div>
+        <div class="footer-brand-row">
+          <svg class="footer-logo-mark" viewBox="0 0 80 80" fill="none">
+            <ellipse cx="40" cy="48" rx="22" ry="26" fill="#a8d070"/>
+            <ellipse cx="40" cy="48" rx="11" ry="20" fill="#7ab648" opacity=".5"/>
+            <circle cx="33" cy="44" r="4" fill="#fff"/><circle cx="47" cy="44" r="4" fill="#fff"/>
+            <circle cx="34" cy="44" r="2.2" fill="#2b3a1e"/><circle cx="48" cy="44" r="2.2" fill="#2b3a1e"/>
+            <circle cx="34.8" cy="43.2" r=".9" fill="#fff"/><circle cx="48.8" cy="43.2" r=".9" fill="#fff"/>
+            <path d="M33 52 Q40 57 47 52" stroke="#2b3a1e" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M40 22 Q44 14 50 12" stroke="#7ab648" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+            <ellipse cx="52" cy="10" rx="5" ry="9" fill="#a8d070" transform="rotate(30 52 10)"/>
+          </svg>
+          <span class="footer-brand-name">olive</span>
+        </div>
+        <p class="footer-desc">Get the latest lab testing data sent directly to your inbox.</p>
+        <div class="footer-email-wrap">
+          <input type="email" placeholder="Enter Email address"/>
+          <button>Subscribe</button>
+        </div>
+      </div>
+
+      <!-- Tools col -->
+      <div>
+        <div class="footer-col-title">Explore More Olive Tools</div>
+        <ul class="footer-links">
+          <li><a href="#">Explore Foods</a></li>
+          <li><a href="#">Allergy Scanner App</a></li>
+          <li><a href="#">Gluten Free Scanner</a></li>
+          <li><a href="#">Dairy Free App</a></li>
+          <li><a href="#">Food Ingredient Checker</a></li>
+        </ul>
+      </div>
+
+      <!-- About col -->
+      <div>
+        <div class="footer-col-title">About</div>
+        <ul class="footer-links">
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Email us</a></li>
+          <li><a href="#">Contact us</a></li>
+        </ul>
+      </div>
+
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-bottom-links">
+        <a href="#">Terms of Service</a>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Sign in</a>
+      </div>
+      <span class="footer-copy">© 2026 Olive Inc.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+// ── Nav scroll ──
+window.addEventListener('scroll',()=>{
+  document.getElementById('nav').classList.toggle('scrolled',scrollY>10);
+});
+
+// ── Phone carousel ──
+let slide=0;
+function goSlide(n){
+  slide=n;
+  document.getElementById('phoneTrack').style.transform=`translateX(-${n*100}%)`;
+  document.querySelectorAll('.pd').forEach((d,i)=>d.classList.toggle('on',i===n));
+}
+setInterval(()=>goSlide((slide+1)%3),3400);
+
+// ── Scroll reveal ──
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('v')});
+},{threshold:.1});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>io.observe(el));
+
+// ── FAQ ──
+function toggleFaq(btn){
+  const item=btn.closest('.faq-item');
+  const open=item.classList.contains('open');
+  document.querySelectorAll('.faq-item.open').forEach(i=>i.classList.remove('open'));
+  if(!open)item.classList.add('open');
+}
+</script>
+</body>
+</html>
